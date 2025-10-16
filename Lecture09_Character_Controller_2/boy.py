@@ -3,6 +3,10 @@ from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
 
 from state_machine import StateMachine
 
+#이벤트 체크 함수
+def space_down(e): #e가 space key down event인지 체크
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_SPACE
+
 class Sleep:
 
     def __init__(self, boy):
@@ -57,7 +61,12 @@ class Boy:
 
         self.IDLE = Idle(self)
         self.SLEEP = Sleep(self)
-        self.state_machine = StateMachine(self.SLEEP)
+        self.state_machine = StateMachine(self.SLEEP, # 초기 상태는 Sleep
+                                          {
+                                              self.SLEEP: {space_down: self.IDLE},
+                                                self.IDLE: {}
+                                          }
+                                          )
 
     def update(self):
         self.state_machine.update()
