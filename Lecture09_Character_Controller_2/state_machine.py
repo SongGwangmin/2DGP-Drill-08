@@ -10,3 +10,9 @@ class StateMachine:
     def draw(self):
         self.cur_state.draw()
 
+    def handle_state_event(self, state_event):
+        # 상태 다이어그램은 상태 변환 테이블로 만들어서 사용한다
+        
+
+        pass
+
