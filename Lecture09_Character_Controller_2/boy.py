@@ -59,7 +59,7 @@ class Idle:
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        if get_time() - self.boy.wait_start_time > 200000000.0:
+        if get_time() - self.boy.wait_start_time > 2:
             self.boy.state_machine.handle_state_event(('TIME_OUT', None))
 
     def draw(self):
@@ -107,7 +107,7 @@ class Boy:
         self.RUN = Run(self)
         self.state_machine = StateMachine(self.IDLE, # 초기 상태는 Sleep
                                           {
-                                              self.SLEEP: {space_down: self.IDLE},
+                                              self.SLEEP: {space_down: self.IDLE, right_down: self.RUN, left_down: self.RUN},
                                                 self.IDLE: {time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, left_up: self.RUN, right_up: self.RUN},
                                               self.RUN:{left_up:self.IDLE, right_up: self.IDLE, left_down: self.IDLE, right_down: self.IDLE}
                                           }
