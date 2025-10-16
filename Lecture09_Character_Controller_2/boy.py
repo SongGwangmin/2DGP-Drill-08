@@ -10,15 +10,28 @@ def space_down(e): #e가 space key down event인지 체크
 def time_out(e):
     return e[0] == 'TIME_OUT'
 
+def right_down(e):
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_RIGHT
+
+def right_up(e):
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_RIGHT
+
+def left_down(e):
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_LEFT
+
+def left_up(e):
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
+
+
 class Sleep:
 
     def __init__(self, boy):
         self.boy = boy
 
-    def enter(self):
+    def enter(self, e):
         self.boy.dir = 0
 
-    def exit(self):
+    def exit(self, e):
         pass
 
     def do(self):
@@ -38,15 +51,15 @@ class Idle:
     def __init__(self, boy):
         self.boy = boy
 
-    def enter(self):
-        self.boy.dir = 0
+    def enter(self, e):
+        #self.boy.dir = 0
         self.boy.wait_start_time = get_time()
-    def exit(self):
+    def exit(self, e):
         pass
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        if get_time() - self.boy.wait_start_time > 2.0:
+        if get_time() - self.boy.wait_start_time > 200000000.0:
             self.boy.state_machine.handle_state_event(('TIME_OUT', None))
 
     def draw(self):
@@ -61,10 +74,13 @@ class Run:
     def __init__(self, boy):
         self.boy = boy
 
-    def enter(self):
-        self.boy.dir = 1
+    def enter(self, e):
+        if right_down(e) or left_up(e):
+            self.boy.face_dir =  self.boy.dir = 1
+        elif left_down(e) or right_up(e):
+            self.boy.face_dir = self.boy.dir = -1
 
-    def exit(self):
+    def exit(self, e):
         pass
 
     def do(self):
@@ -72,10 +88,10 @@ class Run:
         self.boy.x += self.boy.dir * 5
 
     def draw(self):
-        if self.boy.face_dir == 1: # right
-            self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
-        else: # face_dir == -1: # left
+        if self.boy.dir == 1: # right
             self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100, self.boy.x, self.boy.y)
+        else: # face_dir == -1: # left
+            self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
 
 class Boy:
     def __init__(self):
@@ -89,11 +105,11 @@ class Boy:
         self.IDLE = Idle(self)
         self.SLEEP = Sleep(self)
         self.RUN = Run(self)
-        self.state_machine = StateMachine(self.RUN, # 초기 상태는 Sleep
+        self.state_machine = StateMachine(self.IDLE, # 초기 상태는 Sleep
                                           {
                                               self.SLEEP: {space_down: self.IDLE},
-                                                self.IDLE: {time_out: self.SLEEP},
-                                              self.RUN:{}
+                                                self.IDLE: {time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, left_up: self.RUN, right_up: self.RUN},
+                                              self.RUN:{left_up:self.IDLE, right_up: self.IDLE, left_down: self.IDLE, right_down: self.IDLE}
                                           }
                                           )
 
