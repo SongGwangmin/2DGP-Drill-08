@@ -65,3 +65,7 @@ class Boy:
 
     def draw(self):
         self.state_machine.draw()
+
+    def handle_event(self, event):
+        self.state_machine.handle_state_event(event)
+        pass
