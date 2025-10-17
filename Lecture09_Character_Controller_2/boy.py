@@ -40,9 +40,11 @@ class AutoRun:
         self.boy.frame = (self.boy.frame + 1) % 8
         self.boy.x += self.boy.dir * 10
         if self.boy.x > 800:
-            self.boy.x = 800
+            self.boy.dir = -1
+            self.boy.face_dir = -1
         if self.boy.x < 0:
-            self.boy.x = 0
+            self.boy.dir = 1
+            self.boy.face_dir = 1
         if get_time() - self.boy.wait_start_time > 5:
             self.boy.state_machine.handle_state_event(('TIME_OUT', None))
 
@@ -141,7 +143,7 @@ class Boy:
                                               self.SLEEP: {space_down: self.IDLE, right_down: self.RUN, left_down: self.RUN},
                                                 self.IDLE: {time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, left_up: self.RUN, right_up: self.RUN, akey_down: self.AUTO},
                                               self.RUN:{left_up:self.IDLE, right_up: self.IDLE, left_down: self.IDLE, right_down: self.IDLE},
-                                                self.AUTO:{time_out:self.IDLE}
+                                                self.AUTO:{time_out:self.IDLE, right_down: self.RUN, left_down: self.RUN}
                                           }
                                           )
 
