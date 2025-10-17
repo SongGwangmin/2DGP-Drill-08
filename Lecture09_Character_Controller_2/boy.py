@@ -22,6 +22,9 @@ def left_down(e):
 def left_up(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 
+def akey_down(e):
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == 'a'
+
 class AutoRun:
 
     def __init__(self, boy):
@@ -35,6 +38,7 @@ class AutoRun:
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
+        self.boy.x += self.boy.dir * 10
         if get_time() - self.boy.wait_start_time > 5:
             self.boy.state_machine.handle_state_event(('TIME_OUT', None))
 
@@ -81,7 +85,6 @@ class Idle:
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        self.boy.x += self.boy.dir * 10
         if get_time() - self.boy.wait_start_time > 2:
             self.boy.state_machine.handle_state_event(('TIME_OUT', None))
 
@@ -128,10 +131,11 @@ class Boy:
         self.IDLE = Idle(self)
         self.SLEEP = Sleep(self)
         self.RUN = Run(self)
+        self.AUTO = AutoRun(self)
         self.state_machine = StateMachine(self.IDLE, # 초기 상태는 Sleep
                                           {
                                               self.SLEEP: {space_down: self.IDLE, right_down: self.RUN, left_down: self.RUN},
-                                                self.IDLE: {time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, left_up: self.RUN, right_up: self.RUN},
+                                                self.IDLE: {time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, left_up: self.RUN, right_up: self.RUN, akey_down: self.AUTO},
                                               self.RUN:{left_up:self.IDLE, right_up: self.IDLE, left_down: self.IDLE, right_down: self.IDLE}
                                           }
                                           )
