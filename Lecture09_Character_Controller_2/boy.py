@@ -23,7 +23,7 @@ def left_up(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 
 def akey_down(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == 'a'
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == ord('a')
 
 class AutoRun:
 
@@ -124,7 +124,7 @@ class Boy:
         self.x, self.y = 400, 90
         self.frame = 0
         self.face_dir = -1
-        self.dir = 0
+        self.dir = -1
 
         self.image = load_image('animation_sheet.png')
 
